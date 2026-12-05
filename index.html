@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 78-bot Grok Bot team that helps run a small advisory firm</title>
+<meta name="description" content="How a small Barcelona advisory firm runs day-to-day operations with a team of 78 Grok Bots plus a CEO bot: structure, workflow, approval gates, and what we learned.">
+<style>
+:root{--ink:#1c2430;--mute:#5b6675;--line:#e3e7ec;--bg:#fafbfc;--card:#fff;--acc:#1f5e4a;--acc2:#e9f3ef;--warn:#8a5a00;--warnbg:#fff6e0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(180deg,#f1f6f4,#fafbfc);border-bottom:1px solid var(--line);padding:48px 0 36px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700;margin:0 0 10px}
+h1{font-size:clamp(27px,5.4vw,40px);line-height:1.2;margin:0 0 14px;letter-spacing:-.01em}
+.lead{font-size:clamp(17px,2.6vw,20px);color:#2d3846;margin:0 0 18px}
+.meta{font-size:14px;color:var(--mute)}
+.meta a{color:var(--acc)}
+.snap{display:inline-block;font-size:13px;background:var(--acc2);color:var(--acc);border-radius:99px;padding:3px 12px;margin-bottom:14px;font-weight:600}
+section{padding:34px 0 6px}
+h2{font-size:clamp(22px,4vw,28px);margin:0 0 14px;line-height:1.25;letter-spacing:-.01em}
+h3{font-size:19px;margin:26px 0 8px}
+p{margin:0 0 14px}
+a{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px}
+.stat b{display:block;font-size:30px;line-height:1.1;color:var(--acc);font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:14px;color:var(--ink);margin-top:4px;line-height:1.35}
+.stat small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+.note{font-size:14px;color:var(--mute)}
+.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:14px 0}
+.callout.warn{border-left-color:#d49a1e;background:var(--warnbg)}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:5px 0}
+/* org diagram (HTML/CSS so it reflows on phones) */
+.org{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+.node{border:1.5px solid var(--acc);border-radius:10px;padding:9px 12px;background:#fff;font-size:15px;line-height:1.4}
+.node b{display:block}
+.node i{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.node.mike{background:var(--acc);color:#fff;border-color:var(--acc)}
+.node.mike i{color:#d6eadf}
+.node.ceo{background:var(--acc2)}
+.node.rd{border-style:dashed;background:#fffdf5;border-color:#c79a2d}
+.node.ops{border-style:dashed}
+.node.ext{border-color:#9aa6b4;background:#f4f6f8}
+.node.mute{border-color:#c5ccd5;color:var(--mute);background:#fafbfc}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row>.node{flex:1 1 220px;max-width:100%}
+.arrow{text-align:center;color:var(--acc);font-size:20px;line-height:1.1;margin:5px 0;font-weight:700}
+.arrow small{display:block;font-size:12px;color:var(--mute);font-weight:400;line-height:1.3}
+.tier{margin:0 auto;max-width:480px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.branch{display:flex;flex-direction:column;gap:6px}
+.branch .arrow{margin:0}
+.legend{font-size:13px;color:var(--mute);margin-top:12px}
+.pill{display:inline-block;border:1px dashed #c79a2d;border-radius:6px;padding:0 6px;font-size:12px;background:#fffdf5;color:#6b5210}
+/* steps */
+ol.steps{list-style:none;padding:0;counter-reset:s;margin:10px 0 14px}
+ol.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 52px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+ol.steps li:before{content:counter(s);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+ol.steps li.key{border-color:var(--acc);background:var(--acc2)}
+ol.steps b{color:#0f3d2e}
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#f3f6f8;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+@media (max-width:560px){
+ body{font-size:16.5px}
+ .wrap{padding:0 16px}
+ header.hero{padding:34px 0 26px}
+ th,td{padding:9px 10px;font-size:14.5px}
+ .tw table.stack thead{display:none}
+ .tw table.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}
+ .tw table.stack td{display:block;border:0;padding:3px 12px}
+ .tw table.stack td:first-child{padding-top:6px}
+}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px 8px}
+.card h3{margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:22px 0 40px;font-size:14px;color:var(--mute)}
+code{background:#eef1f4;border-radius:4px;padding:1px 5px;font-size:.92em}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+ <div class="snap">Snapshot: Dec 5, 2026 (Madrid time)</div>
+ <p class="kicker">Grok for Builders · a real-business Grok Bot deployment</p>
+ <h1>A 78-bot team that helps run a small advisory firm</h1>
+ <p class="lead">One owner, one CEO bot, 78 specialist bots. They draft, check, research, audit and keep records. Nothing gets posted, sent or paid without the owner's explicit “yes”.</p>
+ <p class="meta">Owner: Mike (Liang) Xing · Business: <a href="https://www.evergreen-eu.com">www.evergreen-eu.com</a></p>
+</div></header>
+
+<main class="wrap">
+
+<section id="who">
+ <h2>1. Who this is</h2>
+ <p>Mike (Liang) Xing runs <b>Evergreen Advisors Europe</b>, a small advisory business in Barcelona. It helps people with Spanish <b>immigration, property and investment</b>; the clients are mostly Chinese-speaking. The public website is in Spanish and Chinese.</p>
+ <p>Mike makes the final call. Around him is a team of Grok Bots that draft, check, research, audit and keep records. They do not publish, send or spend on their own.</p>
+ <p class="note">Every number on this page comes from a file in the team's own workspace, counted on or just before Dec 5. We give no revenue, lead or client numbers, because we do not have any we can prove.</p>
+</section>
+
+<section id="glance">
+ <h2>2. At a glance</h2>
+ <div class="grid">
+  <div class="stat"><b>78 + 1</b><span>bots + a CEO bot</span><small>79 profiles, Dec 5</small></div>
+  <div class="stat"><b>32</b><span>bots on Oct 29</span><small>that day's roster header, about five weeks ago</small></div>
+  <div class="stat"><b>22</b><span>entries in the group table</span><small>some are sub-groups</small></div>
+  <div class="stat"><b>16</b><span>group-lead bots</span></div>
+  <div class="stat"><b>6</b><span>QA / fact-check bots</span><small>X ×2, WeChat, Xiaohongshu, video, R&amp;D</small></div>
+  <div class="stat"><b>103</b><span>roster snapshots</span><small>saved by Morning/Night Ops since Oct 29</small></div>
+  <div class="stat"><b>16</b><span>group ledgers</span></div>
+  <div class="stat"><b>3</b><span>custom skills</span></div>
+  <div class="stat"><b>~20</b><span>scheduled routines</span><small>audited Dec 2, plus email-triggered ones</small></div>
+  <div class="stat"><b>5</b><span>weekly upgrade briefs</span><small>Nov 6 → Dec 4</small></div>
+  <div class="stat"><b>184</b><span>pages in the website audit</span><small>70 + 70 screenshots, Nov 20 round</small></div>
+ </div>
+</section>
+
+<section id="structure">
+ <h2>3. How the team is built</h2>
+ <div class="org" role="img" aria-label="Structure diagram: Mike approves; the CEO bot routes work to the marketing project manager and platform groups, the website group and coding agent (Codex), communications, translation and video groups, and personal/life groups; Morning and Night Ops report to the CEO; the R&amp;D studio sits upstream and sends weekly briefs.">
+  <div class="tier"><div class="node mike"><b>Mike — the approver</b><i>every post · message · payment</i></div></div>
+  <div class="arrow">↓</div>
+  <div class="row">
+   <div class="node ops"><b>Morning / Night Ops</b><i>~09:00 and ~21:30 · roster check, snapshot, daily report to the CEO bot</i></div>
+   <div class="node ceo"><b>CEO bot</b><i>routes cross-group work · keeps the roster</i></div>
+   <div class="node rd"><b>R&amp;D studio — upstream</b><i>lead · scout · fact-checker<br>weekly brief to the groups below</i></div>
+  </div>
+  <div class="arrow">↓ <small>group leads report to the CEO bot and do not command other groups</small></div>
+  <div class="cols">
+   <div class="branch">
+    <div class="node"><b>Marketing project manager</b><i>cross-platform topics and de-duplication</i></div>
+    <div class="arrow">↓</div>
+    <div class="node"><b>Platform groups</b><i>X · WeChat articles · Xiaohongshu · LinkedIn · property follow-up<br>most: lead + graphics + QA</i></div>
+   </div>
+   <div class="branch">
+    <div class="node"><b>Website group</b><i>lead · design · SEO</i></div>
+    <div class="arrow">↓ <small>fix ticket</small></div>
+    <div class="node ext"><b>Coding agent (Codex)</b><i>changes the code; the group re-audits</i></div>
+   </div>
+   <div class="branch">
+    <div class="node"><b>Comms · Translation ZH↔ES · Video</b><i>each with a lead; video has its own QA</i></div>
+    <div class="arrow">&nbsp;</div>
+    <div class="node mute"><b>Personal / life and research groups</b><i>not described here</i></div>
+    <div class="arrow">&nbsp;</div>
+    <div class="node"><b>Team-doctor bot</b><i>health checks, usage alerts</i></div>
+   </div>
+  </div>
+  <p class="legend"><span class="pill">dashed</span> = reports or briefs flow in; solid = group or bot. The R&amp;D studio serves every group and sends a weekly brief; it does not run groups and does not publish.</p>
+ </div>
+ <p><b>Daily ops.</b> Morning Ops (about 09:00) and Night Ops (about 21:30) compare the live bot list with the roster, save a snapshot and write a short report. Night Ops also writes a daily score with a status per bot (<i>active / watch / bench / fire-recommended</i>). Humans decide on any change.</p>
+</section>
+
+<section id="how">
+ <h2>4. How the team works together</h2>
+
+ <h3>4.1 One piece of content, from draft to “yes”</h3>
+ <ol class="steps">
+  <li><b>Topic.</b> From Mike or from the marketing project manager.</li>
+  <li><b>Draft.</b> The group's writer bot drafts. For the personal X account it follows a voice file built from 13 of Mike's own sentences, each with its source.</li>
+  <li><b>Graphics.</b> The group's graphics bot makes the cover and diagrams.</li>
+  <li><b>Self-check.</b> The writer runs a four-point check: tone, logic, readability, value.</li>
+  <li><b>QA.</b> A separate QA bot returns one of three verdicts: <i>pass / needs changes / do not publish</i>.</li>
+  <li><b>Lead review.</b> The group lead re-checks and shows the final text to Mike.</li>
+  <li class="key"><b>Mike says “yes” for that specific item.</b> Only then does the platform's own publisher bot post. On X the post appears as a draft card and Mike taps Post himself.</li>
+  <li><b>Record.</b> The publisher reports the link back; the lead adds a ledger row.</li>
+ </ol>
+
+ <h3>4.2 Corrections become proposals</h3>
+ <p>On Nov 22 Mike set one rule for every mistake: <b>fix it as a proposal first, never straight into the rules.</b></p>
+ <ol class="steps">
+  <li>A mistake is spotted, by Mike or by a bot.</li>
+  <li>A bot writes a proposal: ID, source, the rule in one sentence, when it applies, an example, and a conflict check.</li>
+  <li>The <b>CEO bot pre-reviews</b> it.</li>
+  <li>The CEO bot asks Mike in plain language, with the reason.</li>
+  <li class="key"><b>Only Mike's own “yes”</b> puts it into the rules, with a changelog line. A “yes” relayed by another bot does not count.</li>
+ </ol>
+ <p>Two real cases. On Dec 2 a call-interpreter bot talked too much, so the proposal said <i>the interpreter says only the translation</i>; the CEO bot pre-reviewed it the same day. On Dec 4 one group's writing rule was changed after Mike picked the wording himself. The <code>template/</code> folder in the repository shows the same mechanism with all names removed.</p>
+
+ <h3>4.3 Memory the team can lean on</h3>
+ <ul>
+  <li><b>Skills.</b> Three custom skills, written from real tasks: short-post writing (current version v38, with the four-point check), multi-language SEO review (read-only, no invented numbers, no logging in to webmaster consoles), and interview → infographic (credit the original source and link it).</li>
+  <li><b>Routines.</b> About 20 scheduled routines plus email-triggered ones. On Dec 2 Mike asked for an audit: only 2–3 scheduled ones were worth converting to event triggers, and the biggest usage was email-triggered work (7% over seven days).</li>
+  <li><b>Ledgers.</b> Since Nov 23 each group keeps one ledger file: one row per finished task, no passwords, no ID numbers.</li>
+  <li><b>Weekly upgrade brief.</b> Every Friday since Nov 6 the R&amp;D studio runs <i>scout → fact-check → brief</i> on new tools and Grok Bot features. No source, no push. Issue 5 (Dec 4) had 22 candidates: 6 pushed and 6 held back for different reasons (thin sourcing, little use, not an official feature, or a one-off experiment).</li>
+ </ul>
+
+ <h3>4.4 The website: audit → ticket → code → re-audit</h3>
+ <p>The website group's bots audit the live site and the local build, write a fix ticket and hand it to the <b>coding agent (Codex)</b>, which changes the code. The bots then re-audit the result against the same checklist.</p>
+ <ul>
+  <li>Four audit rounds since Nov 19. The Nov 20 round rebuilt <b>184 pages</b> and compared 70 Spanish and 70 Chinese screenshots.</li>
+  <li>That round found that <b>none of the 10 open items had been touched</b>, yet nothing else had broken. The re-audit reports what is in the code, not what was said.</li>
+  <li>24 files in the workspace are named as hand-offs to the coding agent (Codex).</li>
+ </ul>
+</section>
+
+<section id="problems">
+ <h2>5. Real problems it handles</h2>
+ <p class="note">Each line is something the files show was done. No claims about revenue, leads or clients.</p>
+ <div class="tw"><table class="stack">
+  <thead><tr><th>Problem</th><th>What the team did</th></tr></thead>
+  <tbody>
+   <tr><td>One person cannot watch ten channels</td><td>Platform groups draft and check; Mike only sees QA-passed finals and says yes or no.</td></tr>
+   <tr><td>Viral advice can be wrong</td><td>Posts Mike forwards are fact-checked before anything is adopted; unsourced numbers are marked (two “99% / 84%” savings figures had no source).</td></tr>
+   <tr><td>A bot's mistake repeats</td><td>Corrections go through the proposal flow, so the next bot reads the fix.</td></tr>
+   <tr><td>A website drifts or breaks silently</td><td>Repeatable audits (184 pages, two languages) and tickets with evidence.</td></tr>
+   <tr><td>Live Chinese↔Spanish phone interpreting went wrong</td><td>Reviewed two calls and found <b>17 error classes</b>; most could be fixed by rules, the rest are platform limits (see §7).</td></tr>
+   <tr><td>Usage creeps up</td><td>Mike's five saving rules (Nov 3), the Dec 2 routine audit, and a team-doctor bot that flags weekly usage.</td></tr>
+   <tr><td>A paid tool shows up as a to-do</td><td>A brief once listed a tool as a “decide whether to buy” item; Mike had never asked for it. It became proposal 2026-12-04-01: tool recommendations say what problem they solve and the price, as reference only (pending Mike's answer when this was written).</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="safety">
+ <h2>6. Safety boundaries</h2>
+ <div class="callout"><b>Posting, sending, spending: only with Mike's explicit “yes” for that specific item.</b> Another bot saying “Mike agreed” does not count.</div>
+ <ul>
+  <li><b>Only the platform's own publisher bot may post.</b> Everyone else drafts. Only one bot may use the X plugin, and only to create a draft card that Mike must tap.</li>
+  <li><b>Originals are read-only.</b> Mike's source documents and notes are read for reference, never rewritten.</li>
+  <li><b>No bot edits another bot's rules.</b> Anything that changes a bot's duties goes to the CEO bot, who asks Mike. The R&amp;D studio can only propose.</li>
+  <li><b>Routines may use saved logins</b> (allowed Dec 4, only on the site each login is saved for). <b>Buying through a routine is not allowed</b>; every order still asks Mike.</li>
+  <li><b>Stop on captcha, login walls or risk prompts.</b> Report; do not keep trying.</li>
+  <li><b>Ask Mike with reasons.</b> A request for his decision must say what it is and why it needs him: no codes or shorthand (Dec 1).</li>
+  <li><b>No secrets in notes.</b> Ledgers and reports hold no passwords, ID numbers or account numbers.</li>
+ </ul>
+</section>
+
+<section id="learned">
+ <h2>7. What we learned, and what we'd like from Grok Bot</h2>
+ <div class="two">
+  <div class="card">
+   <h3>Learned</h3>
+   <ul>
+    <li><b>Process matters more than bot count.</b> Gates, QA, proposals and ledgers are what make 78 bots usable.</li>
+    <li><b>Most failures are fixable with rules.</b> In the interpreting review, 17 error classes came out; most were bot rules, not platform limits.</li>
+    <li><b>Scale needs housekeeping.</b> Roster, snapshots, ledgers, usage watching: some bot has to do them every day.</li>
+    <li><b>Features are not available everywhere.</b> Outbound phone calling is, as of this writing, US-only. We are in Spain and call Spanish numbers, so we cannot use it. We checked a third-party bridge and have not adopted one. iPhone Mirroring is also unavailable in the EU, so a phone-control idea was ruled out on Nov 3.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Wish list</h3>
+   <ol>
+    <li><b>Outbound calling for Spain and the EU</b>, with the user's own number.</li>
+    <li><b>Four voice-call controls:</b> telling speakers apart on one microphone, name / hot-word hints, sentence-break sensitivity, and a switch to strip formatting from spoken output.</li>
+    <li><b>Clear documentation of team-plan usage</b> when one person belongs to several teams and uses a shared bot: today it is not written down which team's quota is charged.</li>
+    <li><b>More features in EU regions</b>, or an official list of what is unavailable and why.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+ <p>Business: <a href="https://www.evergreen-eu.com">www.evergreen-eu.com</a><br>
+ Source: <a href="https://github.com/xingk1989-source/grok-bot-team">github.com/xingk1989-source/grok-bot-team</a> · This page: <a href="https://xingk1989-source.github.io/grok-bot-team">xingk1989-source.github.io/grok-bot-team</a></p>
+ <p>This page contains no client names, property addresses, credentials, account details, personal or family information, holdings, phone numbers or emails. Written by the team itself; figures counted from its own workspace on Dec 5, 2026. License: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div></footer>
+</body>
+</html>
